@@ -225,8 +225,8 @@ def about(w, h, px):
 
 ONE = "I’ve spent 18+ years turning satellite imagery and geospatial data into decisions for defense and intelligence."
 TWO = "Opinions here are mine."
-NOTE = "This page may contain AI-generated content."
-ALT = f"{ONE} {TWO} Follow me on X. {NOTE}"
+OWNER, NOTE = "© 2026 Bill Raymond", "This page may contain AI-generated content."
+ALT = f"{ONE} {TWO} Follow me on X. {OWNER}. {NOTE}"
 
 
 def bio(x, y, wide, size):
@@ -236,14 +236,19 @@ def bio(x, y, wide, size):
     return a + b + f'<rect x="{x}" y="{y + size * .9:.0f}" width="{w:.0f}" height="{s * 2.7:.0f}" fill="{NAVY}"/><path d="{line(LEAD, "Follow me on X", s, x + s * 1.4, y + size * .9 + s * 1.7)}" fill="#fff"/>', y + size * .9 + s * 2.7
 
 
-def footer(w, y, h, size):
-    """The navy bar across the bottom."""
-    return f'<rect y="{y}" width="{w}" height="{h}" fill="{NAVY}"/><path d="{line(BODY, NOTE, size, (w - width(BODY, NOTE, size)) / 2, y + h / 2 + size * .34)}" fill="#fff"/>'
+def footer(w, y, h, size, stacked):
+    """The navy bar across the bottom: owner left and note right, or one above the other."""
+    mid = y + h / 2 + size * .34
+    if stacked:
+        d = "".join(line(BODY, q, size, (w - width(BODY, q, size)) / 2, mid + k * size * .75) for q, k in ((OWNER, -1), (NOTE, 1)))
+    else:
+        d = line(BODY, OWNER, size, 60, mid) + line(BODY, NOTE, size, w - 60 - width(BODY, NOTE, size), mid)
+    return f'<rect y="{y}" width="{w}" height="{h}" fill="{NAVY}"/><path d="{d}" fill="#fff"/>'
 
 
 s, end = bio(0, 0, 630, 47)
 h = 880
-write("about-wide", 1500, h + 84, f'<rect width="1500" height="{h}" fill="#fff"/><image width="750" height="{h}" href="{about(750, h, 900)}"/><g transform="translate(810 {(h - end) / 2 + 24:.0f})">{s}</g>' + footer(1500, h, 84, 25), ALT)
+write("about-wide", 1500, h + 84, f'<rect width="1500" height="{h}" fill="#fff"/><image width="750" height="{h}" href="{about(750, h, 900)}"/><g transform="translate(810 {(h - end) / 2 + 24:.0f})">{s}</g>' + footer(1500, h, 84, 25, False), ALT)
 s, end = bio(46, 1100 + 120, 808, 70)
 h = round(end + 90)
-write("about-tall", 900, h + 116, f'<rect width="900" height="{h}" fill="#fff"/><image width="900" height="1100" href="{about(900, 1100, 1000)}"/>{s}' + footer(900, h, 116, 34), ALT)
+write("about-tall", 900, h + 166, f'<rect width="900" height="{h}" fill="#fff"/><image width="900" height="1100" href="{about(900, 1100, 1000)}"/>{s}' + footer(900, h, 166, 34, True), ALT)
