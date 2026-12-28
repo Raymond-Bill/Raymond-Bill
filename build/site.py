@@ -45,15 +45,22 @@ def line(f, s, size, x, y, track=0):
     return pen.getCommands()
 
 
-def block(f, s, size, x, y, wide, lead, fill, track=0):
+def block(f, s, size, x, y, wide, lead, fill, track=0, balance=False):
     """Wrapped text. Returns the SVG and the baseline of the last line."""
-    rows, row = [], ""
-    for w in s.split():
-        if row and width(f, f"{row} {w}", size, track) > wide:
-            rows.append(row); row = w
-        else:
-            row = f"{row} {w}".strip()
-    rows.append(row)
+    def wrap(limit):
+        rows, row = [], ""
+        for w in s.split():
+            if row and width(f, f"{row} {w}", size, track) > limit:
+                rows.append(row); row = w
+            else:
+                row = f"{row} {w}".strip()
+        return rows + [row]
+
+    rows = wrap(wide)
+    if balance:                 # narrow the lines as far as they go without adding one
+        while len(wrap(wide - 10)) == len(rows) and wide > 100:
+            wide -= 10
+        rows = wrap(wide)
     d = "".join(line(f, r, size, x, y + i * size * lead, track) for i, r in enumerate(rows))
     return f'<path d="{d}" fill="{fill}"/>', y + (len(rows) - 1) * size * lead
 
@@ -149,7 +156,7 @@ write("hero-tall", 900, round(end + 70), f'<rect width="900" height="{end + 70:.
 
 # --- topics ------------------------------------------------------------------------------------
 TOPICS = [
-    (NAVY, ["Reading", "the evidence"], [("IMINT", "What an image shows, and what it can’t."), ("OSINT", "Checking public information before you repeat it."), ("GEOINT", "Putting place and time around the facts.")]),
+    (NAVY, ["Where I’ve", "worked"], [("Planet", "Presales for defense and intelligence, since 2019."), ("KeyW", "Remote sensing solutions architect, 2015 to 2018."), ("Esri", "Geospatial solutions engineer, 2012 to 2014."), ("MITRE", "Analyst and GIS lead, 2009 to 2012.")]),
     (BROWN, ["Making", "the case"], [("Storytelling", "Explaining a finding so people remember it."), ("Presales", "Finding the real problem before showing a product."), ("Sales", "Earning the trust of people who’ve heard every pitch.")]),
 ]
 
@@ -162,12 +169,12 @@ def topic(x, y, wide, head, h, dt, dd):
     y += head * .9 + dt * 2.1
     for term, text in items:
         out += f'<path d="{line(STRONG, term, dt, x, y, -.02)}" fill="#fff"/>'
-        s, y = block(BODY, text, dd, x, y + dd * 1.45, wide, 1.34, "#fff")
+        s, y = block(BODY, text, dd, x, y + dd * 1.45, wide, 1.34, "#fff", balance=True)
         out += s; y += dt * 2
     return out, y - dt * 2
 
 
-ALT = "Reading the evidence: IMINT, OSINT, GEOINT. Making the case: storytelling, presales, sales."
+ALT = "Where I’ve worked: Planet, KeyW, Esri, MITRE. Making the case: storytelling, presales, sales."
 parts = [topic(60 + 750 * i, 92, 630, 122, q, 42, 29) for i, q in enumerate(TOPICS)]
 h = round(max(p[1] for p in parts) + 92)
 write("topics-wide", 1500, h, "".join(f'<rect x="{750 * i}" width="750" height="{h}" fill="{q[0]}"/>' for i, q in enumerate(TOPICS)) + "".join(p[0] for p in parts), ALT)
@@ -185,7 +192,7 @@ car = Image.open(os.path.join(SITE, "car.jpg")).convert("RGB")
 def about(w, h, px):
     r = w / h
     cw, ch = (car.width, car.width / r) if car.width / r <= car.height else (car.height * r, car.height)
-    x, y = (car.width - cw) * .5, (car.height - ch) * .3
+    x, y = (car.width - cw) * .5, car.height - ch
     return data(car.crop((round(x), round(y), round(x + cw), round(y + ch))).resize((px, round(px / r)), Image.LANCZOS), "JPEG", quality=82, optimize=True, progressive=True)
 
 
