@@ -225,14 +225,17 @@ def about(w, h, px):
 
 ONE = "I’ve spent 18+ years turning satellite imagery and geospatial data into decisions for defense and intelligence."
 TWO = "Opinions here are mine."
-ALT = f"{ONE} {TWO} Follow me on X."
+NOTE = "This page may contain AI-generated content."
+ALT = f"{ONE} {TWO} Follow me on X. {NOTE}"
 
 
 def bio(x, y, wide, size):
     a, y = block(LEAD, ONE, size, x, y, wide, 1.14, BLACK, -.025)
     b, y = block(LEAD, TWO, size, x, y + size * 1.9, wide, 1.14, BLACK, -.025)
     s = size * .52; w = width(LEAD, "Follow me on X", s) + s * 2.8
-    return a + b + f'<rect x="{x}" y="{y + size * .9:.0f}" width="{w:.0f}" height="{s * 2.7:.0f}" fill="{NAVY}"/><path d="{line(LEAD, "Follow me on X", s, x + s * 1.4, y + size * .9 + s * 1.7)}" fill="#fff"/>', y + size * .9 + s * 2.7
+    n = size * .4
+    note = f'<path d="{line(BODY, NOTE, n, x, y + size * .9 + s * 2.7 + n * 2.4)}" fill="{BLACK}"/>'
+    return a + b + note + f'<rect x="{x}" y="{y + size * .9:.0f}" width="{w:.0f}" height="{s * 2.7:.0f}" fill="{NAVY}"/><path d="{line(LEAD, "Follow me on X", s, x + s * 1.4, y + size * .9 + s * 1.7)}" fill="#fff"/>', y + size * .9 + s * 2.7 + n * 2.4
 
 
 s, end = bio(0, 0, 630, 47)
