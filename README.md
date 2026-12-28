@@ -2,7 +2,7 @@
 <a href="https://billraymond.me">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="assets/chart-night.svg">
-    <img src="assets/chart-day.svg" width="100%" alt="Bill Raymond, drawn as an island on a nautical chart with a small sailboat circling it">
+    <img src="assets/chart-day.svg" width="100%" alt="Bill Raymond, drawn as an island on a nautical chart. A sailboat goes around it and tells a story: A skipper heads out. The weather turns. Night falls, and the rocks disappear. Then someone lights the way. Home safe. The skipper is the hero. I run the light.">
   </picture>
 </a>
 </p>
