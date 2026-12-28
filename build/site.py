@@ -110,7 +110,7 @@ def hero(tag, x0, y0, w, h, name_x, name_y, size, px, shade):
     base = dusk
     if shade:                   # evening light behind the headline
         up = 1 - (yy - y0) / h
-        a = np.interp(up, [.18, .30, .39, .49, .59], [1, .9, .62, .24, 0]) * np.interp((xx - x0) / w, [0, .27, .36, .41, .45], [1, 1, .55, .14, 0])
+        a = np.interp(up, [.24, .36, .45, .55, .66], [1, .92, .66, .26, 0]) * np.interp((xx - x0) / w, [0, .29, .36, .41, .45], [1, 1, .7, .2, 0])
         base = multiply(dusk, "#1b3768", a)
     M = 26                      # spare photo around the frame, so rocking never shows an edge
     box = lambda a, b, c, d: tuple(int(round(v * S)) for v in (a, b, c, d))
@@ -141,18 +141,18 @@ def hero(tag, x0, y0, w, h, name_x, name_y, size, px, shade):
     return body, css
 
 
-REST = "through innovative solutioning and storytelling"
+LINES = ["Solving hard problems", "through innovative", "solutioning and", "storytelling"]
 TITLE = "Bill Raymond. Solving hard problems through innovative solutioning and storytelling."
 
 b, css = hero("wide", 0, 90, 1500, 880, 750, 372, 284, 1760, True)
-t = line(NAME, "Solving hard", 98, 60, 668, -.025) + line(NAME, "problems", 98, 60, 757, -.025)
-r, _ = block(LEAD, REST, 34, 60, 806, 600, 1.2, "#fff", -.01, balance=True)
-write("hero-wide", 1500, 880, b + f'<g class="t"><path d="{t}" fill="#fff"/>{r}</g>', TITLE, css)
+t = "".join(line(NAME, q, 72, 60, 840 - 67 * (len(LINES) - 1 - i), -.025) for i, q in enumerate(LINES))
+write("hero-wide", 1500, 880, b + f'<g class="t"><path d="{t}" fill="#fff"/></g>', TITLE, css)
 
 b, css = hero("tall", 330, 200, 900, 1000, 780, 356, 173, 1080, False)
-t = line(NAME, "Solving hard", 138, 46, 1140, -.025) + line(NAME, "problems", 138, 46, 1264, -.025)
-r, end = block(LEAD, REST, 54, 46, 1346, 810, 1.24, "#fff", -.01, balance=True)
-write("hero-tall", 900, round(end + 70), f'<rect width="900" height="{end + 70:.0f}" fill="{NAVY}"/>' + b + f'<g class="t"><path d="{t}" fill="#fff"/>{r}</g>', TITLE, css)
+TALL = ["Solving hard", "problems through", "innovative", "solutioning and", "storytelling"]
+t = "".join(line(NAME, q, 128, 46, 1140 + 119 * i, -.025) for i, q in enumerate(TALL))
+end = 1140 + 119 * (len(TALL) - 1)
+write("hero-tall", 900, round(end + 70), f'<rect width="900" height="{end + 70:.0f}" fill="{NAVY}"/>' + b + f'<g class="t"><path d="{t}" fill="#fff"/></g>', TITLE, css)
 
 # --- topics ------------------------------------------------------------------------------------
 TOPICS = [
