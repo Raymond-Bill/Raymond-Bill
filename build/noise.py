@@ -1,10 +1,10 @@
 """Draws assets/noise-day.svg and assets/noise-night.svg.
 
-A wall of noise has a five word story hidden in ordinary phrases. A highlighter
+A wall of noise has a sentence hidden in ordinary phrases. A highlighter
 finds the words, the noise drops away, and the words come together. The words
 are in the wall from the first frame.
 
-To change the story, edit HIDDEN and LINES. Usage:
+To change the story, edit the block marked "the story". Usage:
   python build/noise.py path/to/Archivo-variable.woff2
 Needs: fonttools brotli
 """
@@ -16,7 +16,7 @@ from fontTools.varLib.instancer import instantiateVariableFont
 
 W, H, T = 1280, 556, 27
 CAP_Y = 516
-OUT = os.path.join(os.path.dirname(__file__), "..", "assets")
+OUT = os.environ.get("OUT") or os.path.join(os.path.dirname(__file__), "..", "assets")
 R = random.Random(11)
 
 
@@ -71,20 +71,31 @@ rounding error|draft 9|any updates?|best practices|hot take|terms apply|bumping 
 deep dive|in the weeds|per the report|metrics|unsubscribe|remind me later|-0.4%|column AF|old link|FYI|re-sending|offline""".replace("\n", "|").split("|")
 R.shuffle(NOISE)
 ROWS = [27, 42, 25, 45, 29, 41, 26, 45, 28, 42, 26]
-# row: words before, the hidden word, words after, where the hidden word starts
-HIDDEN = {1: ("", "Nobody", "has the password", 148), 3: ("frequently", "asked", "questions", 806), 5: ("reply to", "the", "whole group", 372),
-          7: ("good", "night", "from the newsroom", 760), 9: ("mouth", "guard", "reviews", 470)}
-LINES = [["Nobody", "asked"], ["the", "night", "guard"]]
-BIG, LEAD, TOP = 158, 158, 196
-FIND = [9.3, 10.4, 11.4, 12.3, 13.2]
+# --- the story ---
+# row: words before, the hidden words, words after, where the hidden words start
+HIDDEN = {3: ("", "Find", "my device", 250), 7: ("BREAKING:", "the story", "is developing", 610)}
+LINES = [["Find"], ["the story"]]
+TAG = "I find the story through the noise."
+CAPS = [("c1", 4.2, 9.0, "There’s a story in here somewhere.")]
+# --- end of the story ---
+FIND = [9.3 + 4.2 * i / max(1, len(HIDDEN) - 1) for i in range(len(HIDDEN))]
+
+
+def line_width(words, size):
+    return width(BOLD, " ".join(words), size)
+
+
+BIG = min(158, 158 * 1170 / max(line_width(w, 158) + width(BOLD, ".", 158) for w in LINES))
+LEAD = BIG * 1.02
+TOP = 221 - LEAD * (len(LINES) - 1) / 2 + BIG * .34
 
 home = {}
 for i, words in enumerate(LINES):
-    space = BIG * .235
-    x = (W - sum(width(BOLD, w, BIG) for w in words) - space * (len(words) - 1) - (i * width(BOLD, ".", BIG))) / 2
+    space = width(BOLD, " ", BIG)
+    x = (W - line_width(words, BIG)) / 2
     for w in words:
         home[w] = (x, TOP + i * LEAD); x += width(BOLD, w, BIG) + space
-stop = (x - space, TOP + LEAD)
+stop = (x - space, TOP + LEAD * (len(LINES) - 1))
 
 pool = iter(NOISE * 3)
 rows, y = [], 6
@@ -140,8 +151,6 @@ THEMES = {
     "day": dict(bg="#ffffff", ink="#16203a", noise="#3c4a60", mark="#ffc061", on="#16203a"),
     "night": dict(bg="#0d1117", ink="#f4f7fb", noise="#b9c6d6", mark="#ffb347", on="#16203a"),
 }
-CAPS = [("c1", 4.2, 9.0, "There’s a story in here somewhere."), ("c2", 9.2, 14.8, "Keep reading."), ("c3", 16.6, 21.0, "There it is.")]
-TAG = "I find the story through the noise."
 
 for theme, c in THEMES.items():
     css = [f".n{{fill:{c['noise']};animation:n {T}s linear infinite}}",
@@ -167,17 +176,16 @@ for theme, c in THEMES.items():
                     f".o{j}{{animation:o{j} {T}s linear infinite}}" + frames(f"o{j}", "opacity", (0, DIM), (GO - .6, DIM), (GO + 1, 1), (GONE - .5, 1), (GONE, 0), (BACK - .6, 0), (BACK + 1.4, DIM), (T, DIM)),
                     f".i{j}{{fill:{c['noise']};animation:i{j} {T}s linear infinite}}" + frames(f"i{j}", "fill", (0, c["noise"]), (t + .1, c["noise"]), (t + .35, c["on"]), (GONE, c["on"]), (GONE + .1, c["noise"]), (T, c["noise"])),
                     f".m{j}{{transform:scaleX(0);animation:m{j} {T}s infinite}}@keyframes m{j}{{0%,{pc(t)}{{transform:scaleX(0);animation-timing-function:cubic-bezier(.3,0,.2,1)}}{pc(t + .5)},{pc(GONE)}{{transform:scaleX(1);animation-timing-function:step-end}}{pc(GONE + .1)},100%{{transform:scaleX(0)}}}}"]
-            pad = 13
-            extra = width(BOLD, ".", BIG) if w == "guard" else 0
-            mark = f'M0-119L{ww + 2 * pad:.0f}-124L{ww + 2 * pad - 5:.0f} 26L4 31Z'
+            pad = .082 * BIG
+            mark = f'M0{-.75 * BIG:.0f}L{ww + 2 * pad:.0f}{-.785 * BIG:.0f}L{ww + 2 * pad - 5:.0f} {.165 * BIG:.0f}L4 {.196 * BIG:.0f}Z'
             g += (f'<g class="o{j}"><g class="w{j}"><g transform="translate({-pad})"><path class="m{j}" d="{mark}" fill="{c["mark"]}"/></g><path class="i{j}" d="{text(BOLD, w, BIG, 0, 0)}"/></g></g>')
         wall += f'<g class="r{i}">{g}</g>'
-    css.append(".still{display:none}@media (prefers-reduced-motion:reduce){*{animation:none!important}.n{opacity:.13}.h{opacity:1}" + "".join(f".o{j}{{opacity:1}}.m{j}{{transform:none}}.i{j}{{fill:{c['on']}}}" for j in range(5)) + ".still{display:inline}.h{display:none}.n{opacity:.4}}")
+    css.append(".still{display:none}@media (prefers-reduced-motion:reduce){*{animation:none!important}.n{opacity:.13}.h{opacity:1}" + "".join(f".o{j}{{opacity:1}}.m{j}{{transform:none}}.i{j}{{fill:{c['on']}}}" for j in range(len(HIDDEN))) + ".still{display:inline}.h{display:none}.n{opacity:.4}}")
     size = 100 * 1190 / width(NAME, "BILL RAYMOND", 100)
     caps = "".join(f'<path class="{k}" d="{text(BOLD, s, 56, W / 2, CAP_Y, "middle")}" fill="{c["ink"]}"/>' for k, _, _, s in CAPS)
     svg = f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" role="img" aria-labelledby="t d">
-<title id="t">Bill Raymond: I find the story through the noise</title>
-<desc id="d">A wall of everyday noise: emails, alerts, dashboards. A highlighter picks out five words hidden in it, the rest falls away, and they come together: Nobody asked the night guard.</desc>
+<title id="t">Bill Raymond</title>
+<desc id="d">A wall of everyday noise: emails, alerts, dashboards. A highlighter picks out words hidden in it, the rest falls away, and they come together: {" ".join(" ".join(w) for w in LINES)}.</desc>
 <style>{"".join(css)}</style>
 <defs>{"".join(f'<path id="{i}" d="{d}"/>' for i, d in GLYPHS.values())}</defs>
 <rect width="{W}" height="{H}" fill="{c["bg"]}"/>
