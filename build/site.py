@@ -1,7 +1,7 @@
 """Draws the profile page's three sections to match billraymond.me.
 
   hero    the sailboat photo with the name between the sky and the head
-  topics  the navy and brown panels
+  topics  the company logos on white, and the brown panel
   about   the car photo beside the bio
 
 Each has a wide version and a tall one for phones. Text is drawn as outlines,
@@ -10,7 +10,7 @@ because an SVG used as an image can't load web fonts.
 Usage: python build/site.py path/to/Archivo-variable.woff2 path/to/site/public
 Needs: fonttools brotli numpy scipy pillow
 """
-import base64, io, os, sys
+import base64, io, os, re, sys
 import numpy as np
 from fontTools.pens.svgPathPen import SVGPathPen
 from fontTools.pens.transformPen import TransformPen
@@ -154,36 +154,50 @@ t = "".join(line(NAME, q, 128, 46, 1140 + 119 * i, -.025) for i, q in enumerate(
 end = 1140 + 119 * (len(TALL) - 1)
 write("hero-tall", 900, round(end + 70), f'<rect width="900" height="{end + 70:.0f}" fill="{NAVY}"/>' + b + f'<g class="t"><path d="{t}" fill="#fff"/></g>', TITLE, css)
 
-# --- topics ------------------------------------------------------------------------------------
-TOPICS = [
-    (NAVY, ["Where I’ve", "worked"], [("Planet", "Presales for defense and intelligence, since 2019."), ("KeyW", "Remote sensing solutions architect, 2015 to 2018."), ("Esri", "Geospatial solutions engineer, 2012 to 2014."), ("MITRE", "Analyst and GIS lead, 2009 to 2012.")]),
-    (BROWN, ["Making", "the case"], [("Storytelling", "Explaining a finding so people remember it."), ("Presales", "Finding the real problem before showing a product."), ("Sales", "Earning the trust of people who’ve heard every pitch.")]),
-]
+# --- topics: the logos on white, then "Making the case" on brown ---------------------------------
+LOGOS = [("planet.svg", .96), ("boundless.png", 1.22), ("keyw.svg", .92), ("voyager.svg", .98), ("grt.svg", 1.04), ("esri.png", .92), ("mitre.svg", .86)]
+CASE = [("Storytelling", "Explaining a finding so people remember it."), ("Presales", "Finding the real problem before showing a product."), ("Sales", "Earning the trust of people who’ve heard every pitch.")]
+ALT = "Where I’ve worked: Planet, Boundless, KeyW, Voyager, GRT Mobile Solutions, Esri, MITRE. Making the case: storytelling, presales, sales."
 
 
-def topic(x, y, wide, head, h, dt, dd):
-    colour, title, items = h
-    out, y = "", y + head * .74
-    for i, s in enumerate(title):
-        out += f'<path d="{line(HEAD, s, head, x - head * .03, y + i * head * .9, -.025)}" fill="#fff"/>'
-    y += head * .9 + dt * 2.1
-    for term, text in items:
+def logo(name, cx, cy, w):
+    """One of the site's logo files, centred on a point."""
+    path = os.path.join(SITE, "logos", name)
+    if name.endswith(".png"):
+        im = Image.open(path)
+        h = w * im.height / im.width
+        return f'<image x="{cx - w / 2:.1f}" y="{cy - h / 2:.1f}" width="{w:.1f}" height="{h:.1f}" href="data:image/png;base64,{base64.b64encode(open(path, "rb").read()).decode()}"/>'
+    head, inner = re.match(r"(<svg[^>]*>)(.*)</svg>", open(path).read().strip(), re.S).groups()
+    box = re.search(r'viewBox="([^"]+)"', head)[1]
+    fill = " ".join(re.findall(r'fill(?:-rule)?="[^"]+"', head))
+    bw, bh = map(float, box.split()[2:])
+    h = w * bh / bw
+    return f'<svg x="{cx - w / 2:.1f}" y="{cy - h / 2:.1f}" width="{w:.1f}" height="{h:.1f}" viewBox="{box}"><g {fill}>{inner}</g></svg>'
+
+
+def topics(name, W, left, head, rows, base, first, gap, case_cols, dt, dd, pad):
+    out = f'<path d="{line(HEAD, "Where I’ve worked", head, left - head * .03, pad + head * .74, -.025)}" fill="{BLACK}"/>'
+    names, y, step = list(LOGOS), pad + head + first, (W - 2 * left) / max(rows)
+    for n in rows:
+        for i in range(n):
+            f, k = names.pop(0)
+            out += logo(f, W / 2 + (i - (n - 1) / 2) * step, y, base * k)
+        y += gap
+    white = round(y - gap + first * .72 + pad * .5)
+    out += f'<rect y="{white}" width="{W}" height="4000" fill="{BROWN}"/><path d="{line(HEAD, "Making the case", head, left - head * .03, white + pad + head * .74, -.025)}" fill="#fff"/>'
+    top = end = white + pad + head * .9 + dt * 2.1
+    col = (W - 2 * left) / case_cols
+    for i, (term, text) in enumerate(CASE):
+        x, y = (left + i * col, top) if case_cols > 1 else (left, end if i == 0 else end + dt * 2)
         out += f'<path d="{line(STRONG, term, dt, x, y, -.02)}" fill="#fff"/>'
-        s, y = block(BODY, text, dd, x, y + dd * 1.45, wide, 1.34, "#fff", balance=True)
-        out += s; y += dt * 2
-    return out, y - dt * 2
+        t, y = block(BODY, text, dd, x, y + dd * 1.45, col - (50 if case_cols > 1 else 0), 1.34, "#fff", balance=True)
+        out += t; end = max(end, y)
+    h = round(end + pad)
+    write(name, W, h, f'<rect width="{W}" height="{h}" fill="#fff"/>' + out, ALT)
 
 
-ALT = "Where I’ve worked: Planet, KeyW, Esri, MITRE. Making the case: storytelling, presales, sales."
-parts = [topic(60 + 750 * i, 92, 630, 122, q, 42, 29) for i, q in enumerate(TOPICS)]
-h = round(max(p[1] for p in parts) + 92)
-write("topics-wide", 1500, h, "".join(f'<rect x="{750 * i}" width="750" height="{h}" fill="{q[0]}"/>' for i, q in enumerate(TOPICS)) + "".join(p[0] for p in parts), ALT)
-body, y = "", 0
-for q in TOPICS:
-    s, end = topic(46, y + 100, 800, 160, q, 64, 46)
-    body += f'<rect y="{y}" width="900" height="{end + 100 - y:.0f}" fill="{q[0]}"/>' + s
-    y = round(end + 100)
-write("topics-tall", 900, y, body, ALT)
+topics("topics-wide", 1500, 60, 122, (4, 3), 250, 130, 190, 3, 42, 29, 92)
+topics("topics-tall", 900, 46, 128, (2, 2, 2, 1), 318, 130, 230, 1, 64, 46, 100)
 
 # --- about ---------------------------------------------------------------------------------------
 car = Image.open(os.path.join(SITE, "car.jpg")).convert("RGB")
