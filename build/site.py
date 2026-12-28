@@ -141,17 +141,17 @@ def hero(tag, x0, y0, w, h, name_x, name_y, size, px, shade):
     return body, css
 
 
-REST = "in the Defense & Intel community through storytelling and innovative solutioning."
-TITLE = "Bill Raymond. Solving hard problems in the Defense and Intel community through storytelling and innovative solutioning."
+REST = "through innovative solutioning and storytelling"
+TITLE = "Bill Raymond. Solving hard problems through innovative solutioning and storytelling."
 
 b, css = hero("wide", 0, 90, 1500, 880, 750, 372, 284, 1760, True)
 t = line(NAME, "Solving hard", 98, 60, 668, -.025) + line(NAME, "problems", 98, 60, 757, -.025)
-r, _ = block(LEAD, REST, 29, 60, 804, 600, 1.26, "#fff", -.01)
+r, _ = block(LEAD, REST, 34, 60, 806, 600, 1.2, "#fff", -.01, balance=True)
 write("hero-wide", 1500, 880, b + f'<g class="t"><path d="{t}" fill="#fff"/>{r}</g>', TITLE, css)
 
 b, css = hero("tall", 330, 200, 900, 1000, 780, 356, 173, 1080, False)
 t = line(NAME, "Solving hard", 138, 46, 1140, -.025) + line(NAME, "problems", 138, 46, 1264, -.025)
-r, end = block(LEAD, REST, 50, 46, 1346, 810, 1.28, "#fff", -.01)
+r, end = block(LEAD, REST, 54, 46, 1346, 810, 1.24, "#fff", -.01, balance=True)
 write("hero-tall", 900, round(end + 70), f'<rect width="900" height="{end + 70:.0f}" fill="{NAVY}"/>' + b + f'<g class="t"><path d="{t}" fill="#fff"/>{r}</g>', TITLE, css)
 
 # --- topics ------------------------------------------------------------------------------------
