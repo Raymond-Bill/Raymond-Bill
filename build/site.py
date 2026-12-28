@@ -197,7 +197,7 @@ def about(w, h, px):
 
 
 ONE = "I’ve spent 18+ years turning satellite imagery and geospatial data into decisions for defense and intelligence."
-TWO = "I work at Planet. Opinions here are mine."
+TWO = "Opinions here are mine."
 ALT = f"{ONE} {TWO} Follow me on X."
 
 
