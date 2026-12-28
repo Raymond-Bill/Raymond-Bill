@@ -155,49 +155,57 @@ end = 1140 + 119 * (len(TALL) - 1)
 write("hero-tall", 900, round(end + 70), f'<rect width="900" height="{end + 70:.0f}" fill="{NAVY}"/>' + b + f'<g class="t"><path d="{t}" fill="#fff"/></g>', TITLE, css)
 
 # --- topics: the logos on white, then "Making the case" on brown ---------------------------------
-LOGOS = [("planet.svg", .96), ("boundless.png", 1.22), ("keyw.svg", .92), ("voyager.svg", .98), ("grt.svg", 1.04), ("esri.png", .92), ("mitre.svg", .86)]
+LOGOS = [("planet.svg", 1), ("boundless.png", 1.16), ("keyw.svg", .9), ("voyager.svg", .96), ("grt.svg", 1.02), ("esri.png", .9), ("mitre.svg", .84)]
 CASE = [("Storytelling", "Explaining a finding so people remember it."), ("Presales", "Finding the real problem before showing a product."), ("Sales", "Earning the trust of people who’ve heard every pitch.")]
 ALT = "Where I’ve worked: Planet, Boundless, KeyW, Voyager, GRT Mobile Solutions, Esri, MITRE. Making the case: storytelling, presales, sales."
 
 
-def logo(name, cx, cy, w):
-    """One of the site's logo files, centred on a point."""
+def logo(name, x, cy, w):
+    """One of the site's logo files, set from its left edge and centred on a height."""
     path = os.path.join(SITE, "logos", name)
     if name.endswith(".png"):
         im = Image.open(path)
         h = w * im.height / im.width
-        return f'<image x="{cx - w / 2:.1f}" y="{cy - h / 2:.1f}" width="{w:.1f}" height="{h:.1f}" href="data:image/png;base64,{base64.b64encode(open(path, "rb").read()).decode()}"/>'
+        return f'<image x="{x:.1f}" y="{cy - h / 2:.1f}" width="{w:.1f}" height="{h:.1f}" href="data:image/png;base64,{base64.b64encode(open(path, "rb").read()).decode()}"/>'
     head, inner = re.match(r"(<svg[^>]*>)(.*)</svg>", open(path).read().strip(), re.S).groups()
     box = re.search(r'viewBox="([^"]+)"', head)[1]
     fill = " ".join(re.findall(r'fill(?:-rule)?="[^"]+"', head))
     bw, bh = map(float, box.split()[2:])
     h = w * bh / bw
-    return f'<svg x="{cx - w / 2:.1f}" y="{cy - h / 2:.1f}" width="{w:.1f}" height="{h:.1f}" viewBox="{box}"><g {fill}>{inner}</g></svg>'
+    return f'<svg x="{x:.1f}" y="{cy - h / 2:.1f}" width="{w:.1f}" height="{h:.1f}" viewBox="{box}"><g {fill}>{inner}</g></svg>'
 
 
-def topics(name, W, left, head, rows, base, first, gap, case_cols, dt, dd, pad):
-    out = f'<path d="{line(HEAD, "Where I’ve worked", head, left - head * .03, pad + head * .74, -.025)}" fill="{BLACK}"/>'
-    names, y, step = list(LOGOS), pad + head + first, (W - 2 * left) / max(rows)
-    for n in rows:
-        for i in range(n):
-            f, k = names.pop(0)
-            out += logo(f, W / 2 + (i - (n - 1) / 2) * step, y, base * k)
-        y += gap
-    white = round(y - gap + first * .72 + pad * .5)
-    out += f'<rect y="{white}" width="{W}" height="4000" fill="{BROWN}"/><path d="{line(HEAD, "Making the case", head, left - head * .03, white + pad + head * .74, -.025)}" fill="#fff"/>'
-    top = end = white + pad + head * .9 + dt * 2.1
-    col = (W - 2 * left) / case_cols
-    for i, (term, text) in enumerate(CASE):
-        x, y = (left + i * col, top) if case_cols > 1 else (left, end if i == 0 else end + dt * 2)
+def heading(rows, head, x, mid, fill):
+    top = mid - head * .9 * (len(rows) - 1) / 2 + head * .35
+    return "".join(f'<path d="{line(HEAD, r, head, x - head * .03, top + i * head * .9, -.025)}" fill="{fill}"/>' for i, r in enumerate(rows))
+
+
+def topics(name, W, left, cols, gutter, head, base, row, pad, dt, dd):
+    """One shared grid. The title takes the first cell, so seven logos fill the rows exactly."""
+    col = (W - 2 * left - gutter * (cols - 1)) / cols
+    at = lambda i: left + (i % cols) * (col + gutter)
+    mid = pad + head * .9
+    out = heading(["Where I’ve", "worked"], head, left, mid, NAVY)
+    for i, (f, k) in enumerate(LOGOS, 1):
+        out += logo(f, at(i), mid + (i // cols) * row, base * k)
+    white = round(mid + (len(LOGOS) // cols) * row + base * .24 + pad)
+    top = white + pad
+    out += f'<rect y="{white}" width="{W}" height="4000" fill="{BROWN}"/>' + heading(["Making", "the case"], head, left, top + head * .9, "#fff")
+    end = top + head * 1.75
+    y0 = top + dt * .9 if cols > 2 else end + dt * 2.3
+    for i, (term, text) in enumerate(CASE, 1):
+        x, y = (at(i), y0) if cols > 2 else (left, y0)
         out += f'<path d="{line(STRONG, term, dt, x, y, -.02)}" fill="#fff"/>'
-        t, y = block(BODY, text, dd, x, y + dd * 1.45, col - (50 if case_cols > 1 else 0), 1.34, "#fff", balance=True)
+        t, y = block(BODY, text, dd, x, y + dd * 1.45, col if cols > 2 else W - 2 * left, 1.34, "#fff", balance=True)
         out += t; end = max(end, y)
+        if cols <= 2:
+            y0 = y + dt * 1.9
     h = round(end + pad)
     write(name, W, h, f'<rect width="{W}" height="{h}" fill="#fff"/>' + out, ALT)
 
 
-topics("topics-wide", 1500, 60, 122, (4, 3), 250, 130, 190, 3, 42, 29, 92)
-topics("topics-tall", 900, 46, 128, (2, 2, 2, 1), 318, 130, 230, 1, 64, 46, 100)
+topics("topics-wide", 1500, 60, 4, 44, 88, 248, 214, 92, 40, 28)
+topics("topics-tall", 900, 46, 2, 54, 106, 318, 236, 100, 64, 46)
 
 # --- about ---------------------------------------------------------------------------------------
 car = Image.open(os.path.join(SITE, "car.jpg")).convert("RGB")
