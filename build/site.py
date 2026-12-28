@@ -209,8 +209,8 @@ def topics(name, W, left, rows, title, base, drop, row, pad, head, cols, dt, dd)
     write(name, W, h, f'<rect width="{W}" height="{h}" fill="#fff"/>' + out, ALT)
 
 
-topics("topics-wide", 1500, 60, (4, 3), 48, 248, 138, 188, 84, 88, 4, 40, 28)
-topics("topics-tall", 900, 46, (2, 2, 2, 1), 68, 318, 160, 226, 92, 106, 1, 64, 46)
+topics("topics-wide", 1500, 60, (4, 3), 48, 248, 112, 166, 52, 88, 4, 40, 28)
+topics("topics-tall", 900, 46, (2, 2, 2, 1), 68, 318, 134, 204, 64, 106, 1, 64, 46)
 
 # --- about ---------------------------------------------------------------------------------------
 car = Image.open(os.path.join(SITE, "car.jpg")).convert("RGB")
