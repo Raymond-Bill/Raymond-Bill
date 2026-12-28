@@ -80,7 +80,7 @@ def write(name, w, h, body, title, css=""):
 
 # --- hero: the photo is split so the name can sit behind the head ---------------------------
 UNIT = 1500                     # the site's drawing is 1500 units across the photo
-photo = Image.open(os.path.join(SITE, "boat.jpg")).convert("RGB")
+photo = Image.open(os.path.join(SITE, "..", "photos", "boat.jpg")).convert("RGB")
 S = photo.width / UNIT
 rgb = np.asarray(photo).astype(float) / 255
 yy, xx = np.mgrid[0:photo.height, 0:photo.width] / S
@@ -213,7 +213,7 @@ topics("topics-wide", 1500, 60, (4, 3), 48, 248, 112, 166, 52, 88, 4, 40, 28)
 topics("topics-tall", 900, 46, (2, 2, 2, 1), 68, 318, 134, 204, 64, 106, 1, 64, 46)
 
 # --- about ---------------------------------------------------------------------------------------
-car = Image.open(os.path.join(SITE, "car.jpg")).convert("RGB")
+car = Image.open(os.path.join(SITE, "..", "photos", "car.jpg")).convert("RGB")
 
 
 def about(w, h, px):
