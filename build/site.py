@@ -233,13 +233,17 @@ def bio(x, y, wide, size):
     a, y = block(LEAD, ONE, size, x, y, wide, 1.14, BLACK, -.025)
     b, y = block(LEAD, TWO, size, x, y + size * 1.9, wide, 1.14, BLACK, -.025)
     s = size * .52; w = width(LEAD, "Follow me on X", s) + s * 2.8
-    n = size * .4
-    note = f'<path d="{line(BODY, NOTE, n, x, y + size * .9 + s * 2.7 + n * 2.4)}" fill="{BLACK}"/>'
-    return a + b + note + f'<rect x="{x}" y="{y + size * .9:.0f}" width="{w:.0f}" height="{s * 2.7:.0f}" fill="{NAVY}"/><path d="{line(LEAD, "Follow me on X", s, x + s * 1.4, y + size * .9 + s * 1.7)}" fill="#fff"/>', y + size * .9 + s * 2.7 + n * 2.4
+    return a + b + f'<rect x="{x}" y="{y + size * .9:.0f}" width="{w:.0f}" height="{s * 2.7:.0f}" fill="{NAVY}"/><path d="{line(LEAD, "Follow me on X", s, x + s * 1.4, y + size * .9 + s * 1.7)}" fill="#fff"/>', y + size * .9 + s * 2.7
+
+
+def footer(w, y, h, size):
+    """The navy bar across the bottom."""
+    return f'<rect y="{y}" width="{w}" height="{h}" fill="{NAVY}"/><path d="{line(BODY, NOTE, size, (w - width(BODY, NOTE, size)) / 2, y + h / 2 + size * .34)}" fill="#fff"/>'
 
 
 s, end = bio(0, 0, 630, 47)
 h = 880
-write("about-wide", 1500, h, f'<rect width="1500" height="{h}" fill="#fff"/><image width="750" height="{h}" href="{about(750, h, 900)}"/><g transform="translate(810 {(h - end) / 2 + 24:.0f})">{s}</g>', ALT)
+write("about-wide", 1500, h + 84, f'<rect width="1500" height="{h}" fill="#fff"/><image width="750" height="{h}" href="{about(750, h, 900)}"/><g transform="translate(810 {(h - end) / 2 + 24:.0f})">{s}</g>' + footer(1500, h, 84, 25), ALT)
 s, end = bio(46, 1100 + 120, 808, 70)
-write("about-tall", 900, round(end + 90), f'<rect width="900" height="{end + 90:.0f}" fill="#fff"/><image width="900" height="1100" href="{about(900, 1100, 1000)}"/>{s}', ALT)
+h = round(end + 90)
+write("about-tall", 900, h + 116, f'<rect width="900" height="{h}" fill="#fff"/><image width="900" height="1100" href="{about(900, 1100, 1000)}"/>{s}' + footer(900, h, 116, 34), ALT)
