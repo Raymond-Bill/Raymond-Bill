@@ -224,10 +224,9 @@ def about(w, h, px):
 
 
 ONE = "I’ve spent 18+ years turning satellite imagery and geospatial data into decisions for defense and intelligence."
-TWO = "Opinions here are mine."
-OWNER, NOTE = "© 2026 Bill Raymond", "This page may contain AI-generated content."
+OWNER, OPINION, NOTE = "© 2026 Bill Raymond", "Opinions are mine.", "This page may contain AI-generated content."
 AWARDS = "Planet Sales Leader of the Year", "Esri Special Achievement in GIS"
-ALT = f"{ONE} Awards: {', '.join(AWARDS)}. {TWO} Connect on LinkedIn. {OWNER}. {NOTE}"
+ALT = f"{ONE} Awards: {', '.join(AWARDS)}. Connect on LinkedIn. {OWNER}. {OPINION} {NOTE}"
 
 
 LINKEDIN = "M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452z"
@@ -241,22 +240,22 @@ def bio(x, y, wide, size):
     for q in AWARDS:
         base += m * 1.45
         a += f'<path d="{line(LEAD, q, m, ax, base)}" fill="{BLACK}"/>'
-    b, y = block(LEAD, TWO, size, x, base + size * 1.75, wide, 1.14, BLACK, -.025)
-    s = size * .52; top, h, icon = y + size * .9, s * 2.9, s * 1.25
+    s = size * .52; top, h, icon = base + size * 1.05, s * 2.9, s * 1.25
     w = width(LEAD, "Connect on LinkedIn", s) + icon + s * 3.3
     button = (f'<rect x="{x}" y="{top:.0f}" width="{w:.0f}" height="{h:.0f}" rx="{s * .32:.0f}" fill="{NAVY}"/>'
               f'<path transform="translate({x + s * 1.35:.1f} {top + (h - icon) / 2:.1f}) scale({icon / 24:.4f})" d="{LINKEDIN}" fill="#fff"/>'
               f'<path d="{line(LEAD, "Connect on LinkedIn", s, x + s * 1.95 + icon, top + h / 2 + s * .35)}" fill="#fff"/>')
-    return a + b + button, top + h
+    return a + button, top + h
 
 
 def footer(w, y, h, size, stacked):
     """The navy bar across the bottom: owner left and note right, or one above the other."""
     mid = y + h / 2 + size * .34
     if stacked:
-        d = "".join(line(BODY, q, size, (w - width(BODY, q, size)) / 2, mid + k * size * .75) for q, k in ((OWNER, -1), (NOTE, 1)))
+        d = "".join(line(BODY, q, size, (w - width(BODY, q, size)) / 2, mid + k * size * 1.5) for q, k in ((OWNER, -1), (OPINION, 0), (NOTE, 1)))
     else:
-        d = line(BODY, OWNER, size, 60, mid) + line(BODY, NOTE, size, w - 60 - width(BODY, NOTE, size), mid)
+        q = f"{OPINION} {NOTE}"
+        d = line(BODY, OWNER, size, 60, mid) + line(BODY, q, size, w - 60 - width(BODY, q, size), mid)
     return f'<rect y="{y}" width="{w}" height="{h}" fill="{NAVY}"/><path d="{d}" fill="#fff"/>'
 
 
@@ -265,4 +264,4 @@ h = 880
 write("about-wide", 1500, h + 84, f'<rect width="1500" height="{h}" fill="#fff"/><image width="750" height="{h}" href="{about(750, h, 900)}"/><g transform="translate(810 {(h - end) / 2 + 24:.0f})">{s}</g>' + footer(1500, h, 84, 25, False), ALT)
 s, end = bio(46, 1100 + 120, 808, 70)
 h = round(end + 90)
-write("about-tall", 900, h + 166, f'<rect width="900" height="{h}" fill="#fff"/><image width="900" height="1100" href="{about(900, 1100, 1000)}"/>{s}' + footer(900, h, 166, 34, True), ALT)
+write("about-tall", 900, h + 216, f'<rect width="900" height="{h}" fill="#fff"/><image width="900" height="1100" href="{about(900, 1100, 1000)}"/>{s}' + footer(900, h, 216, 34, True), ALT)
