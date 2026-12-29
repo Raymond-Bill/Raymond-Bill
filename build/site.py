@@ -226,7 +226,8 @@ def about(w, h, px):
 ONE = "I’ve spent 18+ years turning satellite imagery and geospatial data into decisions for defense and intelligence."
 OWNER, OPINION, NOTE = "© 2026 Bill Raymond", "Opinions are mine.", "This page may contain AI-generated content."
 AWARDS = "Planet Sales Leader of the Year", "Esri Special Achievement in GIS"
-ALT = f"{ONE} Awards: {', '.join(AWARDS)}. Connect on LinkedIn. {OWNER}. {OPINION} {NOTE}"
+UNIT = "NH National Guard"  # sits under the last award
+ALT = f"{ONE} Awards: {', '.join(AWARDS)} ({UNIT}). Connect on LinkedIn. {OWNER}. {OPINION} {NOTE}"
 
 
 LINKEDIN = "M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452z"
@@ -236,10 +237,12 @@ def bio(x, y, wide, size):
     a, y = block(LEAD, ONE, size, x, y, wide, 1.14, BLACK, -.025)
     t, m, top = size * .46, size * .6, y + size * .85
     ax, base = x + size * .6, top + t
-    a += f'<rect x="{x}" y="{top - t * .1:.0f}" width="5" height="{t * 1.1 + m * 1.45 * 2 + m * .3:.0f}" fill="{BROWN}"/><path d="{line(LEAD, "Awards", t, ax, base)}" fill="{BROWN}"/>'
+    a += f'<rect x="{x}" y="{top - t * .1:.0f}" width="5" height="{t * 1.1 + m * 1.45 * 2 + m * 1.45:.0f}" fill="{BROWN}"/><path d="{line(LEAD, "Awards", t, ax, base)}" fill="{BROWN}"/>'
     for q in AWARDS:
         base += m * 1.45
         a += f'<path d="{line(LEAD, q, m, ax, base)}" fill="{BLACK}"/>'
+    base += m * 1.15
+    a += f'<path d="{line(BODY, UNIT, m * .82, ax, base)}" fill="#4a4f5c"/>'
     s = size * .52; top, h, icon = base + size * 1.05, s * 2.9, s * 1.25
     w = width(LEAD, "Connect on LinkedIn", s) + icon + s * 3.3
     button = (f'<rect x="{x}" y="{top:.0f}" width="{w:.0f}" height="{h:.0f}" rx="{s * .32:.0f}" fill="{NAVY}"/>'
