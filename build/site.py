@@ -226,14 +226,28 @@ def about(w, h, px):
 ONE = "I’ve spent 18+ years turning satellite imagery and geospatial data into decisions for defense and intelligence."
 TWO = "Opinions here are mine."
 OWNER, NOTE = "© 2026 Bill Raymond", "This page may contain AI-generated content."
-ALT = f"{ONE} {TWO} Connect on LinkedIn. {OWNER}. {NOTE}"
+AWARDS = "Planet Sales Leader of the Year", "Esri Special Achievement in GIS"
+ALT = f"{ONE} Awards: {', '.join(AWARDS)}. {TWO} Connect on LinkedIn. {OWNER}. {NOTE}"
+
+
+LINKEDIN = "M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452z"
 
 
 def bio(x, y, wide, size):
     a, y = block(LEAD, ONE, size, x, y, wide, 1.14, BLACK, -.025)
-    b, y = block(LEAD, TWO, size, x, y + size * 1.9, wide, 1.14, BLACK, -.025)
-    s = size * .52; w = width(LEAD, "Connect on LinkedIn", s) + s * 2.8
-    return a + b + f'<rect x="{x}" y="{y + size * .9:.0f}" width="{w:.0f}" height="{s * 2.7:.0f}" fill="{NAVY}"/><path d="{line(LEAD, "Connect on LinkedIn", s, x + s * 1.4, y + size * .9 + s * 1.7)}" fill="#fff"/>', y + size * .9 + s * 2.7
+    t, m, top = size * .46, size * .6, y + size * .85
+    ax, base = x + size * .6, top + t
+    a += f'<rect x="{x}" y="{top - t * .1:.0f}" width="5" height="{t * 1.1 + m * 1.45 * 2 + m * .3:.0f}" fill="{BROWN}"/><path d="{line(LEAD, "Awards", t, ax, base)}" fill="{BROWN}"/>'
+    for q in AWARDS:
+        base += m * 1.45
+        a += f'<path d="{line(LEAD, q, m, ax, base)}" fill="{BLACK}"/>'
+    b, y = block(LEAD, TWO, size, x, base + size * 1.75, wide, 1.14, BLACK, -.025)
+    s = size * .52; top, h, icon = y + size * .9, s * 2.9, s * 1.25
+    w = width(LEAD, "Connect on LinkedIn", s) + icon + s * 3.3
+    button = (f'<rect x="{x}" y="{top:.0f}" width="{w:.0f}" height="{h:.0f}" rx="{s * .32:.0f}" fill="{NAVY}"/>'
+              f'<path transform="translate({x + s * 1.35:.1f} {top + (h - icon) / 2:.1f}) scale({icon / 24:.4f})" d="{LINKEDIN}" fill="#fff"/>'
+              f'<path d="{line(LEAD, "Connect on LinkedIn", s, x + s * 1.95 + icon, top + h / 2 + s * .35)}" fill="#fff"/>')
+    return a + b + button, top + h
 
 
 def footer(w, y, h, size, stacked):
